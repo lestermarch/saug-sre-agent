@@ -1,0 +1,32 @@
+{% extends "govuk/template.njk" %}
+{% from "govuk/components/phase-banner/macro.njk" import govukPhaseBanner %}
+{% set assetPath = "/assets" %}
+{% set htmlClasses = "govuk-template--rebranded" %}
+{% set cspNonce = nonce %}
+{% block pageTitle %}{{ title or serviceName }} - DLQ review demo{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="/stylesheets/govuk-frontend.min.css">
+  <link rel="stylesheet" href="/stylesheets/app.css">
+{% endblock %}
+{% block header %}
+  <header class="govuk-header" role="banner">
+    <div class="govuk-header__container govuk-width-container">
+      <a href="/" class="govuk-header__link govuk-header__service-name">{{ serviceName }}</a>
+    </div>
+  </header>
+  {{ govukPhaseBanner({
+    tag: { text: "Prototype" },
+    text: "Public demo. No sign-in is needed. You can view saved analyses but cannot release messages. Use synthetic data only." if demoReadOnly else ("Local simulation. No messages are sent to Azure. Data resets when the app restarts." if mock else "Demonstration service, not an official GOV.UK service. Release controls affect real messages."),
+    classes: "govuk-width-container"
+  }) }}
+{% endblock %}
+{% block footer %}
+  <footer class="govuk-footer">
+    <div class="govuk-width-container">
+      <p class="govuk-body-s">Azure SRE Agent demonstration. Agent advice is not approval to release a message.</p>
+    </div>
+  </footer>
+{% endblock %}
+{% block bodyEnd %}
+  <script type="module" src="/javascripts/app.js"></script>
+{% endblock %}

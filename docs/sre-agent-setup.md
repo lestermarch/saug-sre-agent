@@ -5,6 +5,11 @@ demo workload has been deployed. It deliberately keeps agent onboarding outside
 the workload's Bicep deployment so that the setup experience can form part of
 the demonstration.
 
+For the optional Service Bus dead-letter specialist, follow the separate
+[DLQ specialist setup guide](dlq-sre-agent-setup.md). It includes the exact
+instructions, restricted MCP contracts, optional skill and validation steps.
+It does not register a specialist or connector automatically.
+
 The portal and preview features described here were checked against Microsoft
 Learn on 17 September 2026. Portal labels can change while Azure SRE Agent APIs
 remain in preview.

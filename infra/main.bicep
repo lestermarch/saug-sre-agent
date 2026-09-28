@@ -22,6 +22,21 @@ param postgresDatabaseName string = 'publicservice'
 @description('Optional demo alert email recipient. Empty means portal alerts without email delivery.')
 param alertEmailAddress string = ''
 
+@description('Existing Entra app registration for DLQ review. Empty blocks access until configured.')
+param dlqAuthClientId string = ''
+
+@secure()
+param dlqAuthClientSecret string = ''
+
+@description('Comma-separated Entra user object IDs authorised for DLQ review.')
+param dlqOperatorObjectIds string = ''
+
+@description('Enable human-approved real message release. Off by default.')
+param dlqReleaseEnabled bool = false
+
+@description('Allow anonymous read-only DLQ demo access with synthetic data. Blocks all message releases.')
+param dlqDemoReadOnly bool = false
+
 var token = uniqueString(subscription().id, resourceGroup().id, environmentName)
 var namePrefix = 'sre-${take(toLower(environmentName), 12)}-${take(token, 6)}'
 var tags = {
@@ -493,6 +508,37 @@ module monitoring 'monitoring.bicep' = {
   ]
 }
 
+module dlqReview 'dlq-review.bicep' = {
+  name: 'dlq-review-workload'
+  params: {
+    namePrefix: namePrefix
+    location: location
+    tags: tags
+    managedEnvironmentId: managedEnvironment.id
+    registryServer: registry.properties.loginServer
+    registryIdentityId: appIdentity.id
+    virtualNetworkId: vnet.id
+    privateEndpointSubnetId: resourceId('Microsoft.Network/virtualNetworks/subnets', vnet.name, 'private-endpoints')
+    authClientId: dlqAuthClientId
+    authClientSecret: dlqAuthClientSecret
+    operatorObjectIds: dlqOperatorObjectIds
+    releaseEnabled: dlqReleaseEnabled
+    demoReadOnly: dlqDemoReadOnly
+  }
+  dependsOn: [registryPull]
+}
+
+output DLQ_REVIEW_URL string = dlqReview.outputs.url
+output DLQ_REVIEW_APP_NAME string = dlqReview.outputs.appName
+output DLQ_REVIEW_PRINCIPAL_ID string = dlqReview.outputs.principalId
+output SERVICEBUS_NAMESPACE string = dlqReview.outputs.namespace
+output SERVICEBUS_QUEUE string = dlqReview.outputs.queueName
+output SERVICEBUS_QUEUE_RESOURCE_ID string = dlqReview.outputs.queueResourceId
+output COSMOS_ENDPOINT string = dlqReview.outputs.cosmosEndpoint
+output COSMOS_ACCOUNT_NAME string = dlqReview.outputs.cosmosAccountName
+output COSMOS_DATABASE string = dlqReview.outputs.cosmosDatabase
+output COSMOS_ANALYSIS_CONTAINER string = dlqReview.outputs.analysisContainer
+output COSMOS_RELEASE_CONTAINER string = dlqReview.outputs.releaseContainer
 output AZURE_CONTAINER_REGISTRY_ENDPOINT string = registry.properties.loginServer
 output FRONTEND_URL string = 'https://${frontendApp.properties.configuration.ingress.fqdn}'
 output BACKEND_URL string = 'https://${backendApp.properties.configuration.ingress.fqdn}'

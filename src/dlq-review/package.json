@@ -1,0 +1,28 @@
+{
+  "name": "govuk-dlq-review",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Human-approved Service Bus DLQ review with Cosmos DB analysis records",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test",
+    "sample": "node tools.js sample",
+    "peek": "node tools.js peek",
+    "publish": "node tools.js publish",
+    "seed": "node tools.js seed"
+  },
+  "engines": { "node": ">=22" },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.30.0",
+    "@azure/cosmos": "^4.10.1",
+    "@azure/identity": "^4.13.3",
+    "@azure/service-bus": "^7.9.5",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "express": "^5.2.1",
+    "govuk-frontend": "^6.5.0",
+    "nunjucks": "^3.2.4"
+  },
+  "overrides": { "qs": "^6.16.0" }
+}

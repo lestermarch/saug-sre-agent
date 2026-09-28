@@ -1,0 +1,8 @@
+{% extends "layout.njk" %}
+{% set title = "There is a problem" %}
+{% block content %}
+  <h1 class="govuk-heading-xl">There is a problem</h1>
+  <p class="govuk-body">{{ message }}</p>
+  <p class="govuk-body"><a class="govuk-link" href="/">Return to messages</a></p>
+  {% if not mock and not demoReadOnly %}<p class="govuk-body"><a class="govuk-link" href="/.auth/login/aad">Sign in with Microsoft Entra ID</a></p>{% endif %}
+{% endblock %}

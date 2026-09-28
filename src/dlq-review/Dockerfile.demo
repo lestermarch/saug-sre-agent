@@ -1,0 +1,9 @@
+FROM node:24-alpine
+ENV NODE_ENV=production
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev && npm cache clean --force
+COPY --chown=node:node model.js analysis.schema.json azure.js demo.js demo-runner.js ./
+USER node
+ENTRYPOINT ["node", "demo-runner.js"]
+CMD ["help"]

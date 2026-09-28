@@ -1,0 +1,16 @@
+.message-reference {
+  overflow-wrap: anywhere;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.table-scroll:focus {
+  outline: 3px solid #ffdd00;
+}
+
+.govuk-header__service-name {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}

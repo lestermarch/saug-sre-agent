@@ -1,0 +1,69 @@
+{% extends "layout.njk" %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/checkboxes/macro.njk" import govukCheckboxes %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+{% from "govuk/components/inset-text/macro.njk" import govukInsetText %}
+{% from "govuk/components/textarea/macro.njk" import govukTextarea %}
+{% from "govuk/components/warning-text/macro.njk" import govukWarningText %}
+{% set title = "Error: Review message" if formErrors else "Review message" %}
+{% block beforeContent %}<a class="govuk-back-link" href="/">Back to messages</a>{% endblock %}
+{% block content %}
+  {% if formErrors %}
+    {{ govukErrorSummary({ titleText: "There is a problem", errorList: formErrors }) }}
+  {% endif %}
+  <h1 class="govuk-heading-xl">Review message</h1>
+  <p class="govuk-body-l message-reference">{{ analysis.source.messageId }}</p>
+  <dl class="govuk-summary-list">
+    <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Original queue</dt><dd class="govuk-summary-list__value message-reference">{{ analysis.queueId }}</dd></div>
+    <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Sequence number</dt><dd class="govuk-summary-list__value">{{ analysis.source.sequenceNumber }}</dd></div>
+    <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Dead-letter reason</dt><dd class="govuk-summary-list__value">{{ analysis.source.deadLetterReason }}</dd></div>
+    <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Analysed (UTC)</dt><dd class="govuk-summary-list__value">{{ analysis.analysedAtUtc }}</dd></div>
+    <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Advice expires (UTC)</dt><dd class="govuk-summary-list__value">{{ analysis.expiresAtUtc }}</dd></div>
+    <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Recommendation</dt><dd class="govuk-summary-list__value">{{ analysis.recommendedAction | replace("_", " ") }}</dd></div>
+    <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Agent confidence</dt><dd class="govuk-summary-list__value">{{ (analysis.confidence * 100) | round }}% (self-reported, not a safety guarantee)</dd></div>
+  </dl>
+  <h2 class="govuk-heading-l">Agent findings</h2>
+  <p class="govuk-body">{{ analysis.summary }}</p>
+  <h3 class="govuk-heading-m">Evidence</h3>
+  <ul class="govuk-list govuk-list--bullet">{% for evidence in analysis.evidence %}<li>{{ evidence }}</li>{% endfor %}</ul>
+  <h3 class="govuk-heading-m">Checks required before release</h3>
+  <ul class="govuk-list govuk-list--bullet">{% for check in analysis.prerequisites %}<li>{{ check }}</li>{% endfor %}</ul>
+  {% if audit %}
+    <h2 class="govuk-heading-l">Release audit</h2>
+    {{ govukInsetText({ text: "Simulated release completed. No Azure message was changed." if mock and audit.status == "released" else ("Release status: " + (audit.status | replace("_", " "))) }) }}
+    {% if audit.status != "released" %}
+      {{ govukWarningText({ text: "This attempt is not confirmed complete. A replacement may already exist. Do not retry or delete this audit record. Ask an operator to reconcile the queue and consumer records.", iconFallbackText: "Warning" }) }}
+    {% endif %}
+    <dl class="govuk-summary-list">
+      {% if not demoReadOnly %}
+      <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Operator object ID</dt><dd class="govuk-summary-list__value message-reference">{{ audit.actor }}</dd></div>
+      <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Reason</dt><dd class="govuk-summary-list__value">{{ audit.reason }}</dd></div>
+      {% endif %}
+      <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Replacement message ID</dt><dd class="govuk-summary-list__value message-reference">{{ audit.replayMessageId }}</dd></div>
+      <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Last updated (UTC)</dt><dd class="govuk-summary-list__value">{{ audit.updatedAtUtc }}</dd></div>
+      {% if audit.failedStage %}<div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Failed stage</dt><dd class="govuk-summary-list__value">{{ audit.failedStage }}</dd></div>{% endif %}
+    </dl>
+  {% endif %}
+  {% if blocked %}
+    {{ govukInsetText({ text: blocked }) }}
+  {% else %}
+    <h2 class="govuk-heading-l">Approve this release</h2>
+    {{ govukWarningText({ text: "Releasing sends an unchanged copy to the original queue with a new message ID and a fresh queue-default expiry period, then removes the DLQ copy. Delivery can be duplicated if a step fails. You must confirm the consumer can safely handle a replay.", iconFallbackText: "Warning" }) }}
+    <form method="post" action="/messages/{{ analysis.id }}/release">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      {{ govukTextarea({
+        id: "reason", name: "reason", value: reason, maxlength: 500,
+        label: { text: "Reason for release", classes: "govuk-label--m" },
+        hint: { text: "Record the checks you made (10 to 500 characters). Do not include personal data or secrets." },
+        errorMessage: { text: reasonError } if reasonError else false
+      }) }}
+      {{ govukCheckboxes({
+        idPrefix: "confirm", name: "confirm",
+        errorMessage: { text: confirmError } if confirmError else false,
+        items: [{ value: "yes", text: "I have checked every prerequisite, confirmed this message is safe to replay and approve its release." }]
+      }) }}
+      {{ govukButton({ text: "Simulate release" if mock else "Approve and release message", preventDoubleClick: true }) }}
+      <a class="govuk-link govuk-!-margin-left-3" href="/">Cancel and return to messages</a>
+    </form>
+  {% endif %}
+{% endblock %}

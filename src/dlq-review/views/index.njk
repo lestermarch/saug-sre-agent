@@ -1,0 +1,43 @@
+{% extends "layout.njk" %}
+{% from "govuk/components/tag/macro.njk" import govukTag %}
+{% set title = "Messages needing review" %}
+{% block content %}
+  <h1 class="govuk-heading-xl">Messages needing review</h1>
+  <p class="govuk-body-l">{{ "View the specialist agent's saved findings. Message release is not available in this public demo." if demoReadOnly else "Review the specialist agent's findings before deciding whether to return a failed message to its original queue." }}</p>
+  <p class="govuk-body">Queue: <span class="message-reference">{{ queueId }}</span></p>
+  <p class="govuk-body">These are saved analyses, not a live DLQ count.{% if not demoReadOnly %} Message availability and identity are checked again when you approve a release.{% endif %}</p>
+  {% if items.length %}
+    <div class="table-scroll" role="region" aria-label="Message analyses" tabindex="0">
+      <table class="govuk-table">
+        <caption class="govuk-table__caption govuk-table__caption--m">Latest saved analyses</caption>
+        <thead class="govuk-table__head">
+          <tr class="govuk-table__row">
+            <th scope="col" class="govuk-table__header">Message</th>
+            <th scope="col" class="govuk-table__header">Recommendation</th>
+            <th scope="col" class="govuk-table__header">Release status</th>
+            <th scope="col" class="govuk-table__header">Analysed (UTC)</th>
+          </tr>
+        </thead>
+        <tbody class="govuk-table__body">
+          {% for item in items %}
+            <tr class="govuk-table__row">
+              <th scope="row" class="govuk-table__header">
+                <a class="govuk-link message-reference" href="/messages/{{ item.analysis.id }}">{{ item.analysis.source.messageId }}</a>
+                <span class="govuk-body-s govuk-!-display-block">Sequence {{ item.analysis.source.sequenceNumber }}</span>
+              </th>
+              <td class="govuk-table__cell">{{ item.analysis.recommendedAction | replace("_", " ") }}</td>
+              <td class="govuk-table__cell">
+                {{ govukTag({ text: (item.release.status | replace("_", " ")) if item.release else "Not attempted", classes: "govuk-tag--grey" }) }}
+              </td>
+              <td class="govuk-table__cell">{{ item.analysis.analysedAtUtc }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <h2 class="govuk-heading-m">No saved analyses</h2>
+    <p class="govuk-body">No analyses were returned on this page. This does not prove the dead-letter queue is empty. The specialist must publish an analysis before it appears here.</p>
+  {% endif %}
+  {% if nextUrl %}<a class="govuk-link" href="{{ nextUrl }}">Next page of analyses</a>{% endif %}
+{% endblock %}

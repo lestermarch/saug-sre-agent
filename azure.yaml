@@ -2,6 +2,12 @@ name: govuk-sre-demo
 metadata:
   template: govuk-sre-demo@0.0.1
 services:
+  dlq-review:
+    project: ./src/dlq-review
+    language: js
+    host: containerapp
+    docker:
+      remoteBuild: true
   frontend:
     project: ./src/frontend
     language: js

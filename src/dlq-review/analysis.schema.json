@@ -1,0 +1,49 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://example.invalid/dlq-analysis-v1.schema.json",
+  "title": "DLQ analysis (not a release authorisation)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "id", "queueId", "source", "analysedAtUtc", "expiresAtUtc", "summary", "category", "confidence", "evidence", "recommendedAction", "prerequisites", "requiresHumanApproval", "agent"],
+  "properties": {
+    "schemaVersion": { "const": "1.0" },
+    "id": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "queueId": { "type": "string", "minLength": 1, "maxLength": 400 },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["namespace", "queue", "sequenceNumber", "messageId", "bodySha256", "enqueuedTimeUtc", "deadLetterReason"],
+      "properties": {
+        "namespace": { "type": "string", "pattern": "^[a-z0-9-]+\\.servicebus\\.windows\\.net$" },
+        "queue": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,259}$" },
+        "sequenceNumber": { "type": "string", "pattern": "^[1-9][0-9]{0,18}$" },
+        "messageId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "bodySha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "enqueuedTimeUtc": { "type": "string", "format": "date-time", "pattern": "Z$" },
+        "deadLetterReason": { "type": "string", "maxLength": 256 }
+      }
+    },
+    "analysedAtUtc": { "type": "string", "format": "date-time", "pattern": "Z$" },
+    "expiresAtUtc": { "type": "string", "format": "date-time", "pattern": "Z$" },
+    "summary": { "type": "string", "minLength": 1, "maxLength": 1500 },
+    "category": { "enum": ["transient", "dependency", "schema", "authentication", "poison", "unknown"] },
+    "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+    "evidence": {
+      "type": "array", "minItems": 1, "maxItems": 10,
+      "items": { "type": "string", "minLength": 1, "maxLength": 500 }
+    },
+    "recommendedAction": { "enum": ["retry", "review", "do_not_retry"] },
+    "prerequisites": {
+      "type": "array", "minItems": 1, "maxItems": 10,
+      "items": { "type": "string", "minLength": 1, "maxLength": 500 }
+    },
+    "requiresHumanApproval": { "const": true },
+    "agent": {
+      "type": "object", "additionalProperties": false, "required": ["name", "runId"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "runId": { "type": "string", "minLength": 1, "maxLength": 100 }
+      }
+    }
+  }
+}

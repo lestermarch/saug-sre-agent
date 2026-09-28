@@ -16,12 +16,15 @@ The goal is to deploy the infrastructure and application stack, without deployin
 - Backend API: Azure Container App that searches a humorous government biscuit register in PostgreSQL
 - Database: Azure Database for PostgreSQL Flexible Server with public access disabled and a private endpoint in the VNet
 - Network: one VNet with Container Apps, private endpoint, and reserved Azure SRE Agent integration subnets
+- DLQ review: a separate GOV.UK-style Container App reads Service Bus analysis from Cosmos DB and supports human-approved replay using its system-assigned managed identity
 
 ## Repo layout
 
 - `infra/` – Bicep definitions for Azure networking, Container Apps, PostgreSQL and monitoring alerts
 - `src/frontend/` – mock public service frontend application
 - `src/backend/` – API service with PostgreSQL connectivity and health status endpoint
+- `src/dlq-review/` – Cosmos-backed message review app, strict analysis schema, local simulation and guarded Service Bus replay
+- `docs/dlq-review.md` – DLQ architecture, deployment/authentication setup, specialist tool contracts and replay limitations
 - `docs/implementation-plan.md` – phased implementation plan for the demo environment
 - `docs/sre-agent-setup.md` – manual SRE Agent onboarding, specialist-agent and incident-routing guide
 - `docs/observability.md` – Application Insights setup and Azure Monitor alert queries for the demo
@@ -84,6 +87,23 @@ details in an Azure SRE Agent weekly scheduled task. It requests a visual
 application-health report, incident review and assessment against all five
 Azure Well-Architected pillars, without changing the workload. The file includes
 setup guidance; it does not create the schedule.
+
+## Service Bus dead-letter review
+
+The deployment also includes a Standard Service Bus namespace/queue, serverless
+Cosmos DB and a third Container App. See [the DLQ guide](docs/dlq-review.md) for
+the local GOV.UK mock-up, [scripted load/analyse/reset workflow](docs/dlq-review.md#load-analyse-and-reset-a-demo-batch)
+and Entra operator setup.
+Live review fails closed until authentication is configured, unless the
+explicit `DLQ_DEMO_READ_ONLY=true` option enables public viewing of synthetic
+demo analyses. That mode blocks all releases; authenticated release is also
+separately disabled by default. Azure data access uses the app's
+system-assigned identity with queue/container-scoped permissions.
+
+The [Service Bus DLQ Analyst instructions](.github/agents/servicebus-dlq-analyst.agent.md)
+define an analysis-only specialist and exact JSON/tool contracts. They do not
+register a sub-agent or grant access. Release always requires a human, and
+uncertain replay outcomes require reconciliation rather than automatic retry.
 
 ## Traffic simulator
 

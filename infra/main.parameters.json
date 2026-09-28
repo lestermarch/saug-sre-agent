@@ -10,6 +10,21 @@
     },
     "postgresAdminPassword": {
       "value": "${POSTGRES_ADMIN_PASSWORD}"
+    },
+    "dlqAuthClientId": {
+      "value": "${DLQ_AUTH_CLIENT_ID=}"
+    },
+    "dlqAuthClientSecret": {
+      "value": "${DLQ_AUTH_CLIENT_SECRET=}"
+    },
+    "dlqOperatorObjectIds": {
+      "value": "${DLQ_OPERATOR_OBJECT_IDS=}"
+    },
+    "dlqReleaseEnabled": {
+      "value": "${DLQ_RELEASE_ENABLED=false}"
+    },
+    "dlqDemoReadOnly": {
+      "value": "${DLQ_DEMO_READ_ONLY=false}"
     }
   }
 }
