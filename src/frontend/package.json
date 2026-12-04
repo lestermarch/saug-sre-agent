@@ -15,7 +15,7 @@
     "nunjucks": "^3.2.4"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=24"
   },
   "overrides": {
     "qs": "^6.16.0"

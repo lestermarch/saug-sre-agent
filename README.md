@@ -35,6 +35,9 @@ notification receivers until an email recipient is configured.
 
 ## Local development
 
+Use Node.js 24 LTS or a newer supported release. Both container builds use the
+same digest-pinned Node.js 24 / Alpine 3.23 image.
+
 ```bash
 # Frontend
 cd src/frontend
@@ -71,6 +74,36 @@ azd up
 ```
 
 Azure SRE Agent is deliberately not configured here; this repo is only the environment to be managed later in the demo pipeline.
+
+### Container image patching
+
+The application containers run Node.js directly; their Dockerfiles do not install
+NGINX, Ubuntu or Java/OpenJDK. This does not establish the contents of existing
+Azure revisions, platform-managed containers or the separate bootstrap image.
+The Leafy SeaDragon campaign name alone is insufficient to identify affected or
+fixed NGINX versions.
+
+Provisioning uses `SERVICE_BACKEND_IMAGE_NAME` and `SERVICE_FRONTEND_IMAGE_NAME`,
+which azd saves when publishing application images. Keep these values in the
+selected azd environment so later provisioning does not restore the bootstrap
+image. When provisioning an existing deployment from a fresh azd environment,
+first set both values to its approved application image references (preferably
+`registry/repository@sha256:...`). Direct Bicep deployments must supply
+`backendContainerImage` and `frontendContainerImage` themselves.
+
+An empty image parameter uses a digest-pinned Microsoft sample solely to
+bootstrap a new environment before `azd deploy` publishes the applications.
+That sample was built in May 2023; pinning it makes deployment reproducible,
+not patched or approved for WinterChimes. Do not leave it serving the workload.
+
+For emergency patching, obtain the advisory's affected components and fixed
+versions, then inventory and scan every running image digest, including sidecars
+and any remaining bootstrap revisions. Update both Dockerfile version/digest
+references together to an approved base, rebuild and scan both application
+images, then deploy them using `azd deploy`. A restart alone does not rebuild an
+image. Verify the serving revisions use the scanned digests and retire affected
+revisions before declaring remediation complete. Digest pins do not receive
+upstream patches automatically and must be refreshed explicitly.
 
 After the workload is deployed, follow
 [`docs/sre-agent-setup.md`](docs/sre-agent-setup.md) to configure one SRE Agent

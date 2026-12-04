@@ -10,6 +10,12 @@
     },
     "postgresAdminPassword": {
       "value": "${POSTGRES_ADMIN_PASSWORD}"
+    },
+    "backendContainerImage": {
+      "value": "${SERVICE_BACKEND_IMAGE_NAME=}"
+    },
+    "frontendContainerImage": {
+      "value": "${SERVICE_FRONTEND_IMAGE_NAME=}"
     }
   }
 }

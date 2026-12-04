@@ -22,6 +22,14 @@ param postgresDatabaseName string = 'publicservice'
 @description('Optional demo alert email recipient. Empty means portal alerts without email delivery.')
 param alertEmailAddress string = ''
 
+@description('Backend application image. azd supplies its last published image; empty bootstraps a new environment.')
+param backendContainerImage string = ''
+
+@description('Frontend application image. azd supplies its last published image; empty bootstraps a new environment.')
+param frontendContainerImage string = ''
+
+// Bootstrap only: a digest fixes identity, not vulnerability status. Replace with scanned application images.
+var bootstrapContainerImage = 'mcr.microsoft.com/azuredocs/containerapps-helloworld@sha256:e9b3e7c34664c7cffd7144864b0e4eec369bfde80068f9095dc63b37058bec48'
 var token = uniqueString(subscription().id, resourceGroup().id, environmentName)
 var namePrefix = 'sre-${take(toLower(environmentName), 12)}-${take(token, 6)}'
 var tags = {
@@ -313,7 +321,7 @@ resource backendApp 'Microsoft.App/containerApps@2025-01-01' = {
       containers: [
         {
           name: 'backend'
-          image: 'mcr.microsoft.com/azuredocs/containerapps-helloworld:latest'
+          image: empty(backendContainerImage) ? bootstrapContainerImage : backendContainerImage
           resources: {
             cpu: json('0.5')
             memory: '1Gi'
@@ -418,7 +426,7 @@ resource frontendApp 'Microsoft.App/containerApps@2025-01-01' = {
       containers: [
         {
           name: 'frontend'
-          image: 'mcr.microsoft.com/azuredocs/containerapps-helloworld:latest'
+          image: empty(frontendContainerImage) ? bootstrapContainerImage : frontendContainerImage
           resources: {
             cpu: json('0.5')
             memory: '1Gi'

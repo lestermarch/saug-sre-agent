@@ -12,5 +12,8 @@
     "@azure/monitor-opentelemetry": "^1.20.0",
     "express": "5.2.1",
     "pg": "8.23.0"
+  },
+  "engines": {
+    "node": ">=24"
   }
 }
